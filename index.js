@@ -601,7 +601,7 @@ client.on("interactionCreate", async interaction => {
               await channel.permissionOverwrites.edit(
                 overwrite.id,
                 { ViewChannel: false },
-                { reason: "Owner used /lock_server" }
+                "Owner used /lock_server"
               );
             }
 

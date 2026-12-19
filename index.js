@@ -431,6 +431,10 @@ async function registerCommands() {
           .setMaxLength(100)
       )
       .toJSON(),
+    new SlashCommandBuilder()
+      .setName("lock_server")
+      .setDescription("Hide every server channel except the news, rules, and staff channels")
+      .toJSON(),
     ...moderation.commands,
     ...market.commands
   ];
@@ -550,6 +554,82 @@ client.on("interactionCreate", async interaction => {
         });
         return;
       }
+      if (interaction.commandName === "lock_server") {
+        if (!isOwner(interaction)) {
+          await interaction.reply({
+            content: "❌ هذا الأمر للـOwner فقط.",
+            ephemeral: true
+          });
+          return;
+        }
+
+        const botMember = interaction.guild.members.me;
+        if (
+          !botMember ||
+          !botMember.permissions.has(PermissionsBitField.Flags.ManageRoles)
+        ) {
+          await interaction.reply({
+            content: "❌ البوت يحتاج صلاحية Manage Roles لتعديل صلاحيات الرومات.",
+            ephemeral: true
+          });
+          return;
+        }
+
+        const excludedChannelIds = new Set([
+          "1560369161694224394",
+          "1554448656671707248",
+          "1560373407785291776"
+        ]);
+
+        await interaction.deferReply({ ephemeral: true });
+
+        const channels = await interaction.guild.channels.fetch();
+        let lockedCount = 0;
+        let failedCount = 0;
+        let skippedCount = 0;
+
+        for (const channel of channels.values()) {
+          if (!channel || excludedChannelIds.has(channel.id)) {
+            skippedCount++;
+            continue;
+          }
+
+          try {
+            const overwrites = [...channel.permissionOverwrites.cache.values()];
+
+            for (const overwrite of overwrites) {
+              await channel.permissionOverwrites.edit(
+                overwrite.id,
+                { ViewChannel: false },
+                { reason: "Owner used /lock_server" }
+              );
+            }
+
+            await channel.permissionOverwrites.edit(
+              interaction.guild.roles.everyone.id,
+              { ViewChannel: false },
+              { reason: "Owner used /lock_server" }
+            );
+
+            lockedCount++;
+          } catch (error) {
+            failedCount++;
+            console.error(`LOCK SERVER ERROR (${channel.id}):`, error);
+          }
+        }
+
+        await interaction.editReply({
+          content:
+            "🔒 **تم تنفيذ قفل الرومات.**\\n" +
+            `✅ الرومات المقفلة: ${lockedCount}\\n` +
+            `⏭️ الرومات المستثناة: ${skippedCount}\\n` +
+            `❌ الرومات التي تعذر تعديلها: ${failedCount}\\n\\n` +
+            "الرومات المستثناة لم تتغير: الأخبار، القوانين، والإدارة. " +
+            "ملاحظة: أصحاب صلاحية Administrator يقدرون يشوفون الرومات رغم القفل."
+        });
+        return;
+      }
+
       if (interaction.commandName === "setup") {
         if (!isOwner(interaction)) {
           await interaction.reply({

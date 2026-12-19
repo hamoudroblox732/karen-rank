@@ -620,10 +620,10 @@ client.on("interactionCreate", async interaction => {
 
         await interaction.editReply({
           content:
-            "🔒 **تم تنفيذ قفل الرومات.**\\n" +
-            `✅ الرومات المقفلة: ${lockedCount}\\n` +
-            `⏭️ الرومات المستثناة: ${skippedCount}\\n` +
-            `❌ الرومات التي تعذر تعديلها: ${failedCount}\\n\\n` +
+            "🔒 **تم تنفيذ قفل الرومات.**\n" +
+            `✅ الرومات المقفلة: ${lockedCount}\n` +
+            `⏭️ الرومات المستثناة: ${skippedCount}\n` +
+            `❌ الرومات التي تعذر تعديلها: ${failedCount}\n\n` +
             "الرومات المستثناة لم تتغير: الأخبار، القوانين، والإدارة. " +
             "ملاحظة: أصحاب صلاحية Administrator يقدرون يشوفون الرومات رغم القفل."
         });
